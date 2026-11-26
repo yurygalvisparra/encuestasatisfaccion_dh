@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encuesta de Satisfacción y Tablero Estratégico | Yury Marcela Galvis Parra</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos de impresión limpios para exportar informe a PDF */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-break-inside {
+        break-inside: avoid;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+      }
+    }
+
+    /* Animaciones suaves */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .shake {
+      animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes shake {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Barra de Navegación Superior -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Identidad del Evento -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-indigo-500/20 border border-indigo-400/30 p-2.5 rounded-xl shrink-0">
+            <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-1">
+              Evento de Divulgación Tecnológica
+            </span>
+            <h1 class="text-sm sm:text-base lg:text-lg font-bold leading-snug text-white">
+              Desarrollo humano, habilidades blandas, inteligencia emocional y liderazgo transformador
+            </h1>
+            <p class="text-xs sm:text-sm text-indigo-200 mt-0.5">
+              Instructora: <span class="font-semibold text-white">Yury Marcela Galvis Parra</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Selector de Vistas (Pestañas) -->
+        <nav class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/80 self-start md:self-center shrink-0">
+          <button
+            id="tab-survey"
+            onclick="switchTab('survey')"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-indigo-600 text-white shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Formulario de Encuesta
+          </button>
+          <button
+            id="tab-dashboard"
+            onclick="switchTab('dashboard')"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white"
+          >
+            <svg id="dashboard-lock-icon" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Tablero Estratégico e Informe
+            <span id="badge-count" class="ml-1 bg-emerald-500 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">12</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notificación Toast Flotante -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 no-print">
+    <div id="toast-inner" class="flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl border text-sm font-medium bg-slate-900 text-white border-slate-700">
+      <span id="toast-icon"></span>
+      <span id="toast-message">Mensaje</span>
+    </div>
+  </div>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: FORMULARIO DE ENCUESTA (PARTICIPANTE)                        -->
+    <!-- ===================================================================== -->
+    <section id="view-survey" class="max-w-4xl mx-auto fade-in">
+      <!-- Tarjeta de Bienvenida e Instrucciones -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
+        <div class="h-2 bg-gradient-to-r from-indigo-600 via-brand-500 to-emerald-500"></div>
+        <div class="p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                Encuesta de Satisfacción y Evaluación de Impacto
+              </h2>
+              <p class="text-sm text-slate-500 mt-1">
+                Tu retroalimentación nos permite medir la transformación real en tu gestión profesional y liderazgo.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 bg-indigo-50 text-indigo-700 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 border border-indigo-100">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Tiempo estimado: 2 min
+            </div>
+          </div>
+
+          <!-- Perfil del Participante (Opcional) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="participant-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Nombre completo <span class="text-slate-400 font-normal">(Opcional)</span>
+              </label>
+              <input
+                type="text"
+                id="participant-name"
+                placeholder="Ej. Carolina Mendoza (o dejar anónimo)"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition bg-slate-50/50 focus:bg-white"
+              />
+            </div>
+            <div>
+              <label for="participant-role" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Rol o perfil profesional <span class="text-slate-400 font-normal">(Opcional)</span>
+              </label>
+              <select
+                id="participant-role"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition bg-slate-50/50 focus:bg-white"
+              >
+                <option value="Líder de equipo / Coordinador">Líder de equipo / Coordinador</option>
+                <option value="Profesional en proyección a liderazgo">Profesional en proyección a liderazgo</option>
+                <option value="Cargo Administrativo / Gestión">Cargo Administrativo / Gestión</option>
+                <option value="Directivo / Gerencia">Directivo / Gerencia</option>
+                <option value="Profesional Especializado / Técnico">Profesional Especializado / Técnico</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form id="survey-form" novalidate class="space-y-6">
+        <!-- PARTE I: Evaluación General del Proceso Formativo -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <div class="flex items-start gap-3 mb-6">
+            <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm shrink-0">I</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Evaluación General del Proceso Formativo</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Califica cada criterio de <strong class="text-slate-700">1</strong> (Totalmente en desacuerdo) a <strong class="text-slate-700">5</strong> (Totalmente de acuerdo).
+              </p>
+            </div>
+          </div>
+
+          <div id="part1-container" class="space-y-4">
+            <!-- Renderizado dinámicamente por JS -->
+          </div>
+        </div>
+
+        <!-- PARTE II: Autopercepción de Impacto por Eje Temático -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <div class="flex items-start gap-3 mb-6">
+            <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold text-sm shrink-0">II</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Autopercepción de Impacto por Eje Temático</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                ¿Qué tan fortalecido(a) te sientes hoy en cada competencia? (<strong class="text-slate-700">1</strong> = Igual que antes &rarr; <strong class="text-slate-700">5</strong> = Altamente fortalecido/a)
+              </p>
+            </div>
+          </div>
+
+          <div id="part2-container" class="space-y-4">
+            <!-- Renderizado dinámicamente por JS -->
+          </div>
+        </div>
+
+        <!-- PARTE III: Compromiso y Retroalimentación Abierta -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <div class="flex items-start gap-3 mb-4">
+            <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white font-bold text-sm shrink-0">III</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Compromiso Personal y Retroalimentación Cualitativa</h3>
+              <p class="text-xs text-indigo-600 font-semibold mt-0.5">* Campo obligatorio para registrar tu cierre de aprendizaje</p>
+            </div>
+          </div>
+
+          <label for="open-commitment" class="block text-sm font-semibold text-slate-800 leading-relaxed mb-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+            De todas las herramientas, reflexiones y modelos trabajados durante esta semana, ¿cuál es el principal cambio o acción concreta que te comprometes a implementar desde mañana en tu vida personal o en tu rol de liderazgo, y qué sugerencia nos dejarías para futuras ediciones?
+          </label>
+
+          <textarea
+            id="open-commitment"
+            rows="4"
+            required
+            placeholder="Escribe aquí tu compromiso concreto de acción y tus sugerencias para futuras cohortes..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition bg-white"
+          ></textarea>
+          <p id="open-error" class="hidden text-xs text-rose-600 font-medium mt-1.5">
+            Por favor comparte tu compromiso o sugerencia antes de enviar la encuesta.
+          </p>
+        </div>
+
+        <!-- Botón de Envío -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 text-center sm:text-left">
+            Al enviar, tus respuestas se integrarán de forma inmediata al tablero analítico del evento.
+          </p>
+          <button
+            type="submit"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold px-8 py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer"
+          >
+            <span>Enviar Evaluación y Registrar Compromiso</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: TABLERO ESTRATÉGICO E INFORME (INSTRUCTORA / ANALYTICS)      -->
+    <!-- ===================================================================== -->
+    <section id="view-dashboard" class="hidden fade-in space-y-6">
+      
+      <!-- Encabezado y Controles del Tablero -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Analítica en Tiempo Real</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+            Tablero Estratégico de Resultados e Impacto
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Consolidado cuantitativo y cualitativo · Instructora: Yury Marcela Galvis Parra
+          </p>
+        </div>
+
+        <!-- Botones de Gestión de Datos y Exportación -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <button
+            onclick="loadDemoData()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+            title="Restaura las 12 respuestas simuladas realistas"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Cargar datos de demostración
+          </button>
+
+          <button
+            onclick="openClearConfirmModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition cursor-pointer"
+            title="Elimina todas las respuestas almacenadas"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Limpiar datos
+          </button>
+
+          <button
+            onclick="exportToCSV()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Exportar CSV
+          </button>
+
+          <button
+            onclick="window.print()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Imprimir / PDF
+          </button>
+
+          <button
+            onclick="lockDashboard()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition cursor-pointer"
+            title="Cerrar sesión del tablero y volver a solicitar contraseña"
+          >
+            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Bloquear / Cerrar sesión
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjetas KPIs Estratégicos -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print-break-inside">
+        <!-- KPI 1: Total de Respuestas -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total de Respuestas</span>
+            <div class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+          </div>
+          <div class="mt-3">
+            <p id="kpi-total" class="text-3xl font-extrabold text-slate-900">0</p>
+            <p class="text-xs text-slate-500 mt-1">Participantes evaluados</p>
+          </div>
+        </div>
+
+        <!-- KPI 2: Índice de Satisfacción Global -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Satisfacción Global</span>
+            <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+              </svg>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-baseline gap-2">
+              <p id="kpi-global-score" class="text-3xl font-extrabold text-slate-900">0.00</p>
+              <span class="text-sm font-semibold text-slate-400">/ 5.0</span>
+              <span id="kpi-global-pct" class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0%</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Promedio general del proceso</p>
+          </div>
+        </div>
+
+        <!-- KPI 3: Aplicabilidad Inmediata / NPS -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Aplicabilidad Inmediata</span>
+            <div class="p-2 bg-amber-50 text-amber-600 rounded-xl">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-baseline gap-2">
+              <p id="kpi-applicability" class="text-3xl font-extrabold text-slate-900">0.00</p>
+              <span class="text-sm font-semibold text-slate-400">/ 5.0</span>
+              <span id="kpi-promoters" class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">0% Promotores</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Transferencia directa al puesto</p>
+          </div>
+        </div>
+
+        <!-- KPI 4: Eje Temático con Mayor Impacto -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Eje de Mayor Impacto</span>
+            <div class="p-2 bg-purple-50 text-purple-600 rounded-xl">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+              </svg>
+            </div>
+          </div>
+          <div class="mt-3">
+            <p id="kpi-top-axis" class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">-</p>
+            <p id="kpi-top-axis-score" class="text-xs font-semibold text-emerald-600 mt-1">Promedio: 0.00 / 5.0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección de Gráficas Interactivas (Chart.js) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-break-inside">
+        <!-- Gráfico A: Barras Horizontales - 6 Criterios Evaluación General -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900">Evaluación General del Proceso Formativo</h3>
+            <p class="text-xs text-slate-500">Promedio obtenido en cada uno de los 6 criterios de calidad (Escala 1.0 a 5.0)</p>
+          </div>
+          <div class="relative flex-grow min-h-[290px] w-full">
+            <canvas id="chart-criteria"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico B: Radar - Autopercepción en 5 Ejes Temáticos -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900">Radar de Impacto por Eje Temático</h3>
+            <p class="text-xs text-slate-500">Fortalecimiento autopercibido en las 5 macro-competencias del curso</p>
+          </div>
+          <div class="relative flex-grow min-h-[290px] w-full">
+            <canvas id="chart-radar"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico C: Dona - Distribución de Niveles de Satisfacción -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900">Distribución de Niveles de Satisfacción</h3>
+            <p class="text-xs text-slate-500">Clasificación de evaluaciones individuales según rango de calificación</p>
+          </div>
+          <div class="relative flex-grow min-h-[250px] w-full flex items-center justify-center">
+            <canvas id="chart-doughnut"></canvas>
+          </div>
+        </div>
+
+        <!-- Resumen Ejecutivo Automático -->
+        <div class="lg:col-span-7 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold mb-3">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              </svg>
+              Síntesis Ejecutiva de Resultados
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Lectura Estratégica para la Instructora</h3>
+            <p id="executive-summary-text" class="text-sm text-slate-300 leading-relaxed">
+              Cargando análisis de indicadores...
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-800 grid grid-cols-3 gap-3 text-center">
+            <div class="bg-white/5 rounded-xl p-3">
+              <span class="block text-xs text-slate-400">Dominio Docente</span>
+              <span id="summary-instructor" class="text-base font-bold text-emerald-400 mt-0.5 block">0.00 / 5</span>
+            </div>
+            <div class="bg-white/5 rounded-xl p-3">
+              <span class="block text-xs text-slate-400">Metodología</span>
+              <span id="summary-methodology" class="text-base font-bold text-indigo-300 mt-0.5 block">0.00 / 5</span>
+            </div>
+            <div class="bg-white/5 rounded-xl p-3">
+              <span class="block text-xs text-slate-400">Compromisos</span>
+              <span id="summary-commitments" class="text-base font-bold text-white mt-0.5 block">0 registrados</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Muro de Compromisos y Retroalimentación Cualitativa -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Muro de Compromisos y Retroalimentación Cualitativa</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Acciones concretas asumidas por los participantes y sugerencias de mejora continua.
+            </p>
+          </div>
+
+          <!-- Filtro por Rol -->
+          <div class="flex items-center gap-2 no-print">
+            <label for="filter-role" class="text-xs font-semibold text-slate-600">Filtrar por rol:</label>
+            <select
+              id="filter-role"
+              onchange="renderQualitativeWall()"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="ALL">Todos los perfiles</option>
+              <option value="Líder de equipo / Coordinador">Líder de equipo / Coordinador</option>
+              <option value="Profesional en proyección a liderazgo">Profesional en proyección a liderazgo</option>
+              <option value="Cargo Administrativo / Gestión">Cargo Administrativo / Gestión</option>
+              <option value="Directivo / Gerencia">Directivo / Gerencia</option>
+              <option value="Profesional Especializado / Técnico">Profesional Especializado / Técnico</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="qualitative-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Tarjetas renderizadas por JS -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE AGRADECIMIENTO Y FRASE MOTIVACIONAL DE CIERRE                -->
+  <!-- ===================================================================== -->
+  <div id="thankyou-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200 fade-in">
+      <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-emerald-800 p-6 sm:p-8 text-white text-center relative">
+        <div class="w-16 h-16 bg-emerald-500/20 border-2 border-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 class="text-2xl font-extrabold tracking-tight">¡Evaluación Registrada con Éxito!</h3>
+        <p class="text-indigo-200 text-sm mt-1">
+          Gracias por tu compromiso con tu crecimiento personal y profesional.
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Frase Motivacional Exacta Solicitada -->
+        <blockquote class="relative bg-slate-50 border-l-4 border-indigo-600 rounded-r-2xl p-5 text-slate-700 italic text-sm sm:text-base leading-relaxed shadow-inner">
+          “El liderazgo más trascendente no comienza cuando diriges a otros, sino en el instante en que decides gobernarte a ti mismo. Que este cierre no sea una meta alcanzada, sino el punto de partida de un compromiso innegociable con tu propio ser: sigue cuestionándote, sigue aprendiendo y recuerda que cada hábito consciente que cultivas hoy es el legado humano y profesional que inspirará a tus equipos mañana.”
+          <footer class="not-italic text-xs font-bold text-indigo-900 mt-3">
+            — Yury Marcela Galvis Parra · Instructora
+          </footer>
+        </blockquote>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button
+            onclick="closeThankYouModal(false)"
+            class="flex-1 px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition cursor-pointer"
+          >
+            Cerrar
+          </button>
+          <button
+            onclick="closeThankYouModal(true)"
+            class="flex-1 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md transition cursor-pointer"
+          >
+            Ver Tablero de Resultados &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE CONFIRMACIÓN PARA LIMPIAR DATOS (SIN USAR confirm())         -->
+  <!-- ===================================================================== -->
+  <div id="clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in">
+      <div class="flex items-center gap-3 text-rose-600 mb-3">
+        <div class="p-2 bg-rose-100 rounded-xl">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">¿Eliminar todas las respuestas?</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed mb-6">
+        Esta acción vaciará el almacenamiento local de respuestas. Podrás volver a cargar los 12 registros de demostración en cualquier momento usando el botón <strong>"Cargar datos de demostración"</strong>.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button
+          onclick="closeClearConfirmModal()"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button
+          onclick="confirmClearData()"
+          class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition cursor-pointer"
+        >
+          Sí, limpiar datos
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE ACCESO RESTRINGIDO AL TABLERO ESTRATÉGICO                    -->
+  <!-- ===================================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 no-print">
+    <div id="auth-modal-card" class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 fade-in">
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 text-white">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-amber-300">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 block">Panel de Analítica</span>
+              <h3 class="text-lg font-extrabold tracking-tight text-white">Acceso Restringido - Instructora</h3>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="closeAuthModal()"
+            class="text-slate-400 hover:text-white p-1.5 rounded-lg transition cursor-pointer"
+            aria-label="Cerrar ventana de acceso"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="handleAuthSubmit(event)" class="p-6 space-y-5">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Ingresa la clave de autorización para visualizar el consolidado estadístico, las gráficas estratégicas y los compromisos registrados.
+        </p>
+
+        <div>
+          <label for="dashboard-password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Clave de acceso
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="dashboard-password"
+              autocomplete="current-password"
+              placeholder="Digita la clave..."
+              class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition bg-slate-50/60 focus:bg-white"
+            />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility()"
+              id="toggle-pwd-btn"
+              class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-slate-700 transition cursor-pointer"
+              title="Mostrar u ocultar clave"
+            >
+              <svg id="eye-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eye-icon-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+          <p id="auth-error-msg" class="hidden text-xs font-semibold text-rose-600 mt-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Clave incorrecta. Intenta nuevamente.</span>
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            onclick="closeAuthModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-md transition flex items-center gap-2 cursor-pointer"
+          >
+            <span>Ingresar al Tablero</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pie de página -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Evento de Divulgación Tecnológica · <strong>Desarrollo humano, habilidades blandas, inteligencia emocional y liderazgo transformador</strong></p>
+      <p>Instructora: <strong>Yury Marcela Galvis Parra</strong></p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE APLICACIÓN (JAVASCRIPT)                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'edt_liderazgo_encuestas_v1';
+    const AUTH_SESSION_KEY = 'tablero_auth';
+    const DASHBOARD_SECRET = 'resultados';
+
+    // Definición de los 6 criterios de la Parte I
+    const PART1_ITEMS = [
+      {
+        id: 'c1',
+        title: '1. Pertinencia temática',
+        desc: 'Los contenidos abordados responden a los retos reales de mi rol profesional y de liderazgo.'
+      },
+      {
+        id: 'c2',
+        title: '2. Profundidad y rigor',
+        desc: 'El equilibrio entre respaldo teórico (autores, modelos) y herramientas prácticas fue adecuado.'
+      },
+      {
+        id: 'c3',
+        title: '3. Claridad y dominio de la instructora',
+        desc: 'La instructora demostró dominio conceptual, claridad expositiva y conexión con el grupo.'
+      },
+      {
+        id: 'c4',
+        title: '4. Metodología y participación',
+        desc: 'Las dinámicas, activaciones integrales y reflexiones facilitaron la asimilación del aprendizaje.'
+      },
+      {
+        id: 'c5',
+        title: '5. Aplicabilidad inmediata',
+        desc: 'Cuento con estrategias concretas para mejorar mi autogestión, comunicación y liderazgo.'
+      },
+      {
+        id: 'c6',
+        title: '6. Organización y logística',
+        desc: 'La distribución del tiempo, los horarios y los recursos de apoyo fueron adecuados.'
+      }
+    ];
+
+    // Definición de los 5 ejes temáticos de la Parte II
+    const PART2_ITEMS = [
+      {
+        id: 'e1',
+        shortLabel: 'Autoconocimiento y Disciplina',
+        title: '1. Autoconocimiento, proyecto de vida y disciplina personal'
+      },
+      {
+        id: 'e2',
+        shortLabel: 'Inteligencia Emocional y Estrés',
+        title: '2. Autorregulación emocional, empatía y manejo del estrés laboral'
+      },
+      {
+        id: 'e3',
+        shortLabel: 'Comunicación y Pensamiento Crítico',
+        title: '3. Comunicación asertiva, escucha activa y pensamiento crítico'
+      },
+      {
+        id: 'e4',
+        shortLabel: 'Liderazgo y Gestión del Cambio',
+        title: '4. Liderazgo transformacional, delegación y gestión del cambio'
+      },
+      {
+        id: 'e5',
+        shortLabel: 'Equipos y Conflictos',
+        title: '5. Sinergia de equipo y resolución constructiva de conflictos'
+      }
+    ];
+
+    // Conjunto de 12 respuestas simuladas realistas
+    const DEMO_RESPONSES = [
+      {
+        id: 'demo-1',
+        name: 'Andrés Felipe Restrepo',
+        role: 'Líder de equipo / Coordinador',
+        date: '2026-11-26 09:15',
+        part1: { c1: 5, c2: 5, c3: 5, c4: 5, c5: 5, c6: 5 },
+        part2: { e1: 5, e2: 5, e3: 5, e4: 5, e5: 5 },
+        comment: 'Me comprometo a implementar reuniones 1-on-1 quincenales con mi equipo aplicando la escucha activa y el modelo SBI para dar retroalimentación sin juzgar. Sugiero ampliar un poco más el taller práctico de delegación.'
+      },
+      {
+        id: 'demo-2',
+        name: 'Laura Sofía Martínez',
+        role: 'Profesional en proyección a liderazgo',
+        date: '2026-11-26 09:28',
+        part1: { c1: 5, c2: 5, c3: 5, c4: 5, c5: 5, c6: 4 },
+        part2: { e1: 5, e2: 4, e3: 5, e4: 5, e5: 4 },
+        comment: 'Voy a trabajar en mi síndrome del impostor llevando mi bitácora semanal de logros y aplicando la matriz de Eisenhower para dejar de vivir en lo urgente. Excelente manejo de grupo de la instructora Yury.'
+      },
+      {
+        id: 'demo-3',
+        name: 'Carlos Eduardo Gómez',
+        role: 'Directivo / Gerencia',
+        date: '2026-11-26 09:40',
+        part1: { c1: 5, c2: 5, c3: 5, c4: 4, c5: 5, c6: 5 },
+        part2: { e1: 4, e2: 5, e3: 5, e4: 5, e5: 5 },
+        comment: 'Dejaré de ser el cuello de botella en aprobaciones operativas usando los 7 niveles de delegación de Jurgen Appelo y fomentando mayor seguridad psicológica en mis comités.'
+      },
+      {
+        id: 'demo-4',
+        name: 'Diana Carolina Torres',
+        role: 'Cargo Administrativo / Gestión',
+        date: '2026-11-26 10:02',
+        part1: { c1: 5, c2: 4, c3: 5, c4: 5, c5: 5, c6: 5 },
+        part2: { e1: 5, e2: 5, e3: 4, e4: 4, e5: 5 },
+        comment: 'Aplicaré la pausa de 6 segundos y la respiración diafragmática antes de responder correos tensionantes, además de bloquear bloques de enfoque en mi agenda matutina.'
+      },
+      {
+        id: 'demo-5',
+        name: 'Juan Pablo Henao',
+        role: 'Líder de equipo / Coordinador',
+        date: '2026-11-26 10:18',
+        part1: { c1: 5, c2: 5, c3: 5, c4: 5, c5: 4, c6: 5 },
+        part2: { e1: 4, e2: 5, e3: 5, e4: 5, e5: 5 },
+        comment: 'Implementaré el método Harvard de negociación en los conflictos interáreas, separando siempre a las personas del problema. Sería genial contar con una segunda fase de seguimiento en 3 meses.'
+      },
+      {
+        id: 'demo-6',
+        name: 'Mónica Patricia Salazar',
+        role: 'Profesional Especializado / Técnico',
+        date: '2026-11-26 10:35',
+        part1: { c1: 4, c2: 5, c3: 5, c4: 4, c5: 4, c6: 4 },
+        part2: { e1: 5, e2: 4, e3: 4, e4: 4, e5: 4 },
+        comment: 'Me llevo la construcción de mi Ikigai y la regla de los 2 minutos para eliminar la procrastinación en informes técnicos. Muy valioso el sustento teórico de autores como Kahneman y Goleman.'
+      },
+      {
+        id: 'demo-7',
+        name: 'Sebastián Quintero',
+        role: 'Profesional en proyección a liderazgo',
+        date: '2026-11-26 10:50',
+        part1: { c1: 5, c2: 5, c3: 5, c4: 5, c5: 5, c6: 5 },
+        part2: { e1: 5, e2: 5, e3: 5, e4: 5, e5: 4 },
+        comment: 'Adoptaré la mentalidad de crecimiento (Growth Mindset) frente a los cambios tecnológicos de la entidad y practicaré la Comunicación No Violenta en mi entorno laboral y familiar.'
+      },
+      {
+        id: 'demo-8',
+        name: 'Natalia Andrea Rojas',
+        role: 'Cargo Administrativo / Gestión',
+        date: '2026-11-26 11:05',
+        part1: { c1: 5, c2: 4, c3: 5, c4: 5, c5: 5, c6: 5 },
+        part2: { e1: 5, e2: 5, e3: 5, e4: 4, e5: 5 },
+        comment: 'Estableceré rituales claros de desconexión digital al terminar la jornada para prevenir el burnout y mejorar mi calidad de sueño.'
+      },
+      {
+        id: 'demo-9',
+        name: 'Héctor Fabio Castaño',
+        role: 'Líder de equipo / Coordinador',
+        date: '2026-11-26 11:22',
+        part1: { c1: 5, c2: 5, c3: 5, c4: 5, c5: 5, c6: 4 },
+        part2: { e1: 4, e2: 5, e3: 5, e4: 5, e5: 5 },
+        comment: 'Aplicaré los 8 pasos de Kotter para comunicar el propósito de los nuevos proyectos antes de imponer procesos operativos, generando así coaliciones guía.'
+      },
+      {
+        id: 'demo-10',
+        name: 'Valeria Duque',
+        role: 'Profesional en proyección a liderazgo',
+        date: '2026-11-26 11:40',
+        part1: { c1: 5, c2: 5, c3: 5, c4: 5, c5: 5, c6: 5 },
+        part2: { e1: 5, e2: 5, e3: 5, e4: 5, e5: 5 },
+        comment: 'Voy a utilizar la técnica de los 5 Porqués y designar un abogado del diablo en nuestras reuniones de planeación para evitar el sesgo de confirmación.'
+      },
+      {
+        id: 'demo-11',
+        name: 'Ricardo Alberto Pineda',
+        role: 'Directivo / Gerencia',
+        date: '2026-11-26 11:55',
+        part1: { c1: 5, c2: 5, c3: 5, c4: 4, c5: 5, c6: 5 },
+        part2: { e1: 4, e2: 4, e3: 5, e4: 5, e5: 5 },
+        comment: 'Solicitaré retroalimentación ascendente anónima a mis coordinadores para cerrar brechas entre mi intención como líder y el impacto real que percibe el equipo.'
+      },
+      {
+        id: 'demo-12',
+        name: 'Participante Anónimo',
+        role: 'Cargo Administrativo / Gestión',
+        date: '2026-11-26 12:10',
+        part1: { c1: 4, c2: 4, c3: 5, c4: 5, c5: 4, c6: 4 },
+        part2: { e1: 4, e2: 5, e3: 4, e4: 4, e5: 4 },
+        comment: 'Me comprometo a auditar mi Rueda de la Vida cada trimestre y aplicar el apilamiento de hábitos para sostener mi rutina de lectura y ejercicio.'
+      }
+    ];
+
+    // Estado de selección actual del formulario (por defecto 5 para agilizar o editable por clic)
+    let currentRatings = {
+      c1: 5, c2: 5, c3: 5, c4: 5, c5: 5, c6: 5,
+      e1: 5, e2: 5, e3: 5, e4: 5, e5: 5
+    };
+
+    // Instancias globales de Chart.js
+    let chartCriteria = null;
+    let chartRadar = null;
+    let chartDoughnut = null;
+
+    // Inicialización al cargar la página
+    document.addEventListener('DOMContentLoaded', () => {
+      initStorage();
+      renderSurveyQuestions();
+      updateBadgeCount();
+      updateLockIconState();
+
+      document.getElementById('survey-form').addEventListener('submit', handleFormSubmit);
+    });
+
+    // Control de autenticación mediante sessionStorage
+    function isDashboardAuthenticated() {
+      return sessionStorage.getItem(AUTH_SESSION_KEY) === 'true';
+    }
+
+    function updateLockIconState() {
+      const icon = document.getElementById('dashboard-lock-icon');
+      if (!icon) return;
+      if (isDashboardAuthenticated()) {
+        icon.classList.remove('text-amber-400');
+        icon.classList.add('text-emerald-400');
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />';
+      } else {
+        icon.classList.remove('text-emerald-400');
+        icon.classList.add('text-amber-400');
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />';
+      }
+    }
+
+    function openAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      const pwdInput = document.getElementById('dashboard-password');
+      const errorMsg = document.getElementById('auth-error-msg');
+
+      pwdInput.value = '';
+      pwdInput.type = 'password';
+      document.getElementById('eye-icon-open').classList.remove('hidden');
+      document.getElementById('eye-icon-closed').classList.add('hidden');
+      errorMsg.classList.add('hidden');
+      pwdInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => pwdInput.focus(), 60);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function togglePasswordVisibility() {
+      const pwdInput = document.getElementById('dashboard-password');
+      const eyeOpen = document.getElementById('eye-icon-open');
+      const eyeClosed = document.getElementById('eye-icon-closed');
+
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+      } else {
+        pwdInput.type = 'password';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+      }
+      pwdInput.focus();
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const pwdInput = document.getElementById('dashboard-password');
+      const errorMsg = document.getElementById('auth-error-msg');
+      const card = document.getElementById('auth-modal-card');
+      const entered = pwdInput.value.trim();
+
+      if (entered === DASHBOARD_SECRET) {
+        sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+        updateLockIconState();
+        closeAuthModal();
+        showToast('Acceso concedido al Tablero Estratégico.', 'success');
+        switchTab('dashboard');
+      } else {
+        errorMsg.classList.remove('hidden');
+        pwdInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+        card.classList.remove('shake');
+        void card.offsetWidth; // Reinicia animación CSS
+        card.classList.add('shake');
+        pwdInput.select();
+        pwdInput.focus();
+      }
+    }
+
+    function lockDashboard() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      updateLockIconState();
+      switchTab('survey');
+      showToast('Sesión del tablero cerrada. Se requerirá clave para volver a ingresar.', 'info');
+    }
+
+    // Inicializa localStorage con datos demo si está vacío por primera vez
+    function initStorage() {
+      const existing = localStorage.getItem(STORAGE_KEY);
+      if (!existing) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEMO_RESPONSES));
+      }
+    }
+
+    function getResponses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        console.error('Error leyendo localStorage:', e);
+        return [];
+      }
+    }
+
+    function saveResponses(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateBadgeCount();
+    }
+
+    function updateBadgeCount() {
+      const count = getResponses().length;
+      document.getElementById('badge-count').textContent = count;
+    }
+
+    // Renderiza las escalas interactivas 1-5 de Parte I y Parte II
+    function renderSurveyQuestions() {
+      const part1Container = document.getElementById('part1-container');
+      part1Container.innerHTML = PART1_ITEMS.map(item => `
+        <div class="p-4 rounded-xl border border-slate-200/90 bg-slate-50/40 hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="max-w-xl">
+            <h4 class="text-sm font-bold text-slate-900">${item.title}</h4>
+            <p class="text-xs text-slate-500 mt-0.5">${item.desc}</p>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0" role="group" aria-label="${item.title}">
+            ${[1, 2, 3, 4, 5].map(val => `
+              <button
+                type="button"
+                onclick="setRating('${item.id}', ${val})"
+                id="btn-${item.id}-${val}"
+                class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl font-bold text-sm transition-all duration-150 flex flex-col items-center justify-center cursor-pointer border ${
+                  currentRatings[item.id] === val
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md scale-105'
+                    : 'bg-white text-slate-600 border-slate-300 hover:border-indigo-400 hover:text-indigo-600'
+                }"
+              >
+                <span>${val}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const part2Container = document.getElementById('part2-container');
+      part2Container.innerHTML = PART2_ITEMS.map(item => `
+        <div class="p-4 rounded-xl border border-slate-200/90 bg-slate-50/40 hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="max-w-xl">
+            <h4 class="text-sm font-bold text-slate-900">${item.title}</h4>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0" role="group" aria-label="${item.title}">
+            ${[1, 2, 3, 4, 5].map(val => `
+              <button
+                type="button"
+                onclick="setRating('${item.id}', ${val})"
+                id="btn-${item.id}-${val}"
+                class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl font-bold text-sm transition-all duration-150 flex items-center justify-center cursor-pointer border ${
+                  currentRatings[item.id] === val
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-md scale-105'
+                    : 'bg-white text-slate-600 border-slate-300 hover:border-emerald-400 hover:text-emerald-600'
+                }"
+              >
+                ${val}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Actualiza visualmente la puntuación seleccionada en un criterio o eje
+    function setRating(key, value) {
+      currentRatings[key] = value;
+      const isPart1 = key.startsWith('c');
+      const activeClasses = isPart1
+        ? ['bg-indigo-600', 'text-white', 'border-indigo-600', 'shadow-md', 'scale-105']
+        : ['bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-md', 'scale-105'];
+      const inactiveClasses = ['bg-white', 'text-slate-600', 'border-slate-300'];
+
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.getElementById(`btn-${key}-${i}`);
+        if (!btn) continue;
+        btn.classList.remove(...activeClasses, ...inactiveClasses);
+        if (i === value) {
+          btn.classList.add(...activeClasses);
+        } else {
+          btn.classList.add(...inactiveClasses);
+        }
+      }
+    }
+
+    // Manejo del envío del formulario
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const commentField = document.getElementById('open-commitment');
+      const errorMsg = document.getElementById('open-error');
+      const comment = commentField.value.trim();
+
+      if (!comment) {
+        errorMsg.classList.remove('hidden');
+        commentField.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+        commentField.focus();
+        return;
+      }
+
+      errorMsg.classList.add('hidden');
+      commentField.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+
+      const nameInput = document.getElementById('participant-name').value.trim();
+      const roleInput = document.getElementById('participant-role').value;
+
+      const now = new Date();
+      const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const newEntry = {
+        id: 'resp-' + Date.now(),
+        name: nameInput || 'Participante Anónimo',
+        role: roleInput,
+        date: formattedDate,
+        part1: {
+          c1: currentRatings.c1,
+          c2: currentRatings.c2,
+          c3: currentRatings.c3,
+          c4: currentRatings.c4,
+          c5: currentRatings.c5,
+          c6: currentRatings.c6
+        },
+        part2: {
+          e1: currentRatings.e1,
+          e2: currentRatings.e2,
+          e3: currentRatings.e3,
+          e4: currentRatings.e4,
+          e5: currentRatings.e5
+        },
+        comment: comment
+      };
+
+      const responses = getResponses();
+      responses.unshift(newEntry);
+      saveResponses(responses);
+
+      // Resetear formulario a valores limpios
+      document.getElementById('participant-name').value = '';
+      commentField.value = '';
+      currentRatings = { c1: 5, c2: 5, c3: 5, c4: 5, c5: 5, c6: 5, e1: 5, e2: 5, e3: 5, e4: 5, e5: 5 };
+      renderSurveyQuestions();
+
+      // Mostrar modal de agradecimiento
+      const modal = document.getElementById('thankyou-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeThankYouModal(goToDashboard) {
+      const modal = document.getElementById('thankyou-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (goToDashboard) {
+        switchTab('dashboard');
+      }
+    }
+
+    // Navegación entre pestañas
+    function switchTab(tabName) {
+      if (tabName === 'dashboard' && !isDashboardAuthenticated()) {
+        openAuthModal();
+        return;
+      }
+
+      const surveyView = document.getElementById('view-survey');
+      const dashboardView = document.getElementById('view-dashboard');
+      const tabSurvey = document.getElementById('tab-survey');
+      const tabDashboard = document.getElementById('tab-dashboard');
+
+      if (tabName === 'survey') {
+        surveyView.classList.remove('hidden');
+        dashboardView.classList.add('hidden');
+
+        tabSurvey.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+        tabSurvey.classList.remove('text-slate-300');
+
+        tabDashboard.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+        tabDashboard.classList.add('text-slate-300');
+      } else {
+        surveyView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+
+        tabDashboard.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+        tabDashboard.classList.remove('text-slate-300');
+
+        tabSurvey.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+        tabSurvey.classList.add('text-slate-300');
+
+        renderDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Renderizado completo del Tablero Estratégico
+    function renderDashboard() {
+      const responses = getResponses();
+      const total = responses.length;
+
+      // Actualizar KPI Total
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('summary-commitments').textContent = `${total} registrados`;
+
+      if (total === 0) {
+        document.getElementById('kpi-global-score').textContent = '0.00';
+        document.getElementById('kpi-global-pct').textContent = '0%';
+        document.getElementById('kpi-applicability').textContent = '0.00';
+        document.getElementById('kpi-promoters').textContent = '0% Promotores';
+        document.getElementById('kpi-top-axis').textContent = 'Sin datos disponibles';
+        document.getElementById('kpi-top-axis-score').textContent = 'Carga datos demo o responde la encuesta';
+        document.getElementById('summary-instructor').textContent = '0.00 / 5';
+        document.getElementById('summary-methodology').textContent = '0.00 / 5';
+        document.getElementById('executive-summary-text').textContent =
+          'No hay respuestas registradas actualmente. Puedes diligenciar el formulario en la pestaña "Formulario de Encuesta" o hacer clic en "Cargar datos de demostración" para visualizar el comportamiento del tablero.';
+
+        renderCharts([0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0]);
+        renderQualitativeWall();
+        return;
+      }
+
+      // Calcular promedios de Parte I (6 criterios)
+      const criteriaKeys = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+      const criteriaAvgs = criteriaKeys.map(key => {
+        const sum = responses.reduce((acc, r) => acc + (r.part1[key] || 0), 0);
+        return Number((sum / total).toFixed(2));
+      });
+
+      // Calcular promedios de Parte II (5 ejes temáticos)
+      const axisKeys = ['e1', 'e2', 'e3', 'e4', 'e5'];
+      const axisAvgs = axisKeys.map(key => {
+        const sum = responses.reduce((acc, r) => acc + (r.part2[key] || 0), 0);
+        return Number((sum / total).toFixed(2));
+      });
+
+      // Índice de Satisfacción Global (promedio de criterios Parte I)
+      const globalScore = Number((criteriaAvgs.reduce((a, b) => a + b, 0) / criteriaAvgs.length).toFixed(2));
+      const globalPct = Math.round((globalScore / 5) * 100);
+
+      document.getElementById('kpi-global-score').textContent = globalScore.toFixed(2);
+      document.getElementById('kpi-global-pct').textContent = `${globalPct}%`;
+
+      // Aplicabilidad Inmediata (c5) y % Promotores (calificación >= 4.5 global)
+      const applicabilityScore = criteriaAvgs[4];
+      const promotersCount = responses.filter(r => {
+        const vals = Object.values(r.part1);
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        return avg >= 4.5;
+      }).length;
+      const promotersPct = Math.round((promotersCount / total) * 100);
+
+      document.getElementById('kpi-applicability').textContent = applicabilityScore.toFixed(2);
+      document.getElementById('kpi-promoters').textContent = `${promotersPct}% Promotores`;
+
+      // Eje Temático con Mayor Impacto
+      let maxAxisIndex = 0;
+      axisAvgs.forEach((val, idx) => {
+        if (val > axisAvgs[maxAxisIndex]) maxAxisIndex = idx;
+      });
+      document.getElementById('kpi-top-axis').textContent = PART2_ITEMS[maxAxisIndex].title.replace(/^\d+\.\s*/, '');
+      document.getElementById('kpi-top-axis-score').textContent = `Promedio: ${axisAvgs[maxAxisIndex].toFixed(2)} / 5.0`;
+
+      // Distribución de niveles de satisfacción por participante (Excelente >=4.75, Alto 4.0-4.74, Medio 3.0-3.99, Bajo <3.0)
+      let dist = [0, 0, 0, 0]; // [Excelente (5), Alto (4), Medio (3), Bajo (1-2)]
+      responses.forEach(r => {
+        const allScores = [...Object.values(r.part1), ...Object.values(r.part2)];
+        const avg = allScores.reduce((a, b) => a + b, 0) / allScores.length;
+        if (avg >= 4.6) dist[0]++;
+        else if (avg >= 3.8) dist[1]++;
+        else if (avg >= 2.8) dist[2]++;
+        else dist[3]++;
+      });
+
+      // Actualizar métricas de síntesis ejecutiva
+      document.getElementById('summary-instructor').textContent = `${criteriaAvgs[2].toFixed(2)} / 5`;
+      document.getElementById('summary-methodology').textContent = `${criteriaAvgs[3].toFixed(2)} / 5`;
+
+      document.getElementById('executive-summary-text').innerHTML = `
+        Con una muestra consolidada de <strong>${total} participantes</strong>, el evento alcanza un índice de satisfacción global de <strong>${globalScore.toFixed(2)} / 5.0 (${globalPct}%)</strong>. Destaca especialmente el criterio de <strong>Claridad y dominio de la instructora (${criteriaAvgs[2].toFixed(2)}/5.0)</strong> y una alta transferencia práctica reflejada en el índice de <strong>Aplicabilidad Inmediata (${applicabilityScore.toFixed(2)}/5.0)</strong>. En el mapa de competencias, el eje de <strong>"${PART2_ITEMS[maxAxisIndex].shortLabel}"</strong> lidera la autopercepción de fortalecimiento con <strong>${axisAvgs[maxAxisIndex].toFixed(2)} puntos</strong>.
+      `;
+
+      renderCharts(criteriaAvgs, axisAvgs, dist);
+      renderQualitativeWall();
+    }
+
+    // Dibuja o actualiza las 3 gráficas de Chart.js
+    function renderCharts(criteriaAvgs, axisAvgs, dist) {
+      // 1. Gráfico de Barras Horizontales (Criterios Parte I)
+      const ctxCriteria = document.getElementById('chart-criteria').getContext('2d');
+      if (chartCriteria) chartCriteria.destroy();
+
+      chartCriteria = new Chart(ctxCriteria, {
+        type: 'bar',
+        data: {
+          labels: [
+            'Pertinencia temática',
+            'Profundidad y rigor',
+            'Claridad y dominio docente',
+            'Metodología y participación',
+            'Aplicabilidad inmediata',
+            'Organización y logística'
+          ],
+          datasets: [{
+            label: 'Promedio (1 a 5)',
+            data: criteriaAvgs,
+            backgroundColor: [
+              'rgba(79, 70, 229, 0.85)',
+              'rgba(99, 102, 241, 0.85)',
+              'rgba(16, 185, 129, 0.9)',
+              'rgba(79, 70, 229, 0.85)',
+              'rgba(14, 165, 233, 0.85)',
+              'rgba(100, 116, 139, 0.8)'
+            ],
+            borderRadius: 8,
+            barThickness: 22
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              min: 0,
+              max: 5,
+              ticks: { stepSize: 1, font: { family: 'Inter', size: 11 } },
+              grid: { color: '#f1f5f9' }
+            },
+            y: {
+              ticks: { font: { family: 'Inter', size: 11, weight: '600' }, color: '#334155' },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` Promedio: ${ctx.parsed.x.toFixed(2)} / 5.00`
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Gráfico de Radar (5 Ejes Temáticos)
+      const ctxRadar = document.getElementById('chart-radar').getContext('2d');
+      if (chartRadar) chartRadar.destroy();
+
+      chartRadar = new Chart(ctxRadar, {
+        type: 'radar',
+        data: {
+          labels: PART2_ITEMS.map(i => i.shortLabel),
+          datasets: [{
+            label: 'Impacto Autopercibido',
+            data: axisAvgs,
+            backgroundColor: 'rgba(16, 185, 129, 0.22)',
+            borderColor: 'rgba(16, 185, 129, 1)',
+            pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+            pointBorderColor: '#fff',
+            pointHoverBackgroundColor: '#fff',
+            pointHoverBorderColor: 'rgba(79, 70, 229, 1)',
+            borderWidth: 2.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 5,
+              ticks: { stepSize: 1, backdropColor: 'transparent', font: { size: 10 } },
+              pointLabels: {
+                font: { family: 'Inter', size: 11, weight: '600' },
+                color: '#1e293b'
+              },
+              grid: { color: '#e2e8f0' },
+              angleLines: { color: '#e2e8f0' }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` Fortalecimiento: ${ctx.parsed.r.toFixed(2)} / 5.00`
+              }
+            }
+          }
+        }
+      });
+
+      // 3. Gráfico de Dona (Distribución de Niveles)
+      const ctxDoughnut = document.getElementById('chart-doughnut').getContext('2d');
+      if (chartDoughnut) chartDoughnut.destroy();
+
+      chartDoughnut = new Chart(ctxDoughnut, {
+        type: 'doughnut',
+        data: {
+          labels: ['Excelente (5)', 'Alto (4)', 'Medio (3)', 'Bajo (1-2)'],
+          datasets: [{
+            data: dist,
+            backgroundColor: [
+              '#10b981', // Esmeralda
+              '#4f46e5', // Índigo
+              '#f59e0b', // Ámbar
+              '#ef4444'  // Rojo
+            ],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                font: { family: 'Inter', size: 11, weight: '500' },
+                usePointStyle: true,
+                padding: 14
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Renderiza las tarjetas del Muro de Compromisos y Retroalimentación
+    function renderQualitativeWall() {
+      const responses = getResponses();
+      const filterRole = document.getElementById('filter-role').value;
+      const grid = document.getElementById('qualitative-grid');
+
+      const filtered = filterRole === 'ALL'
+        ? responses
+        : responses.filter(r => r.role === filterRole);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+            <p class="text-sm font-medium text-slate-500">No hay compromisos registrados para el filtro seleccionado.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => {
+        const allScores = [...Object.values(r.part1), ...Object.values(r.part2)];
+        const avg = (allScores.reduce((a, b) => a + b, 0) / allScores.length).toFixed(2);
+
+        return `
+          <article class="bg-slate-50/70 hover:bg-white rounded-2xl p-5 border border-slate-200/90 hover:shadow-md transition-all flex flex-col justify-between print-break-inside">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900">${escapeHTML(r.name)}</h4>
+                  <span class="inline-block text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100 mt-1">
+                    ${escapeHTML(r.role)}
+                  </span>
+                </div>
+                <span class="inline-flex items-center gap-1 text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-xl shrink-0">
+                  ★ ${avg}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed italic">
+                “${escapeHTML(r.comment)}”
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-400">
+              <span>Compromiso registrado</span>
+              <span>${escapeHTML(r.date)}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Cargar datos de demostración
+    function loadDemoData() {
+      saveResponses(DEMO_RESPONSES);
+      renderDashboard();
+      showToast('Se han cargado las 12 respuestas de demostración.', 'success');
+    }
+
+    // Modal de confirmación para limpiar datos
+    function openClearConfirmModal() {
+      const modal = document.getElementById('clear-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeClearConfirmModal() {
+      const modal = document.getElementById('clear-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmClearData() {
+      saveResponses([]);
+      closeClearConfirmModal();
+      renderDashboard();
+      showToast('Todos los registros fueron eliminados.', 'info');
+    }
+
+    // Exportar respuestas a archivo CSV compatible con Excel
+    function exportToCSV() {
+      const responses = getResponses();
+      if (responses.length === 0) {
+        showToast('No hay datos para exportar.', 'info');
+        return;
+      }
+
+      const headers = [
+        'ID',
+        'Fecha',
+        'Participante',
+        'Rol',
+        'C1_Pertinencia',
+        'C2_Profundidad',
+        'C3_Claridad_Instructora',
+        'C4_Metodologia',
+        'C5_Aplicabilidad',
+        'C6_Organizacion',
+        'E1_Autoconocimiento_Disciplina',
+        'E2_Inteligencia_Emocional',
+        'E3_Comunicacion_Pensamiento',
+        'E4_Liderazgo_Cambio',
+        'E5_Equipos_Conflictos',
+        'Compromiso_y_Sugerencias'
+      ];
+
+      const rows = responses.map(r => [
+        r.id,
+        r.date,
+        `"${(r.name || '').replace(/"/g, '""')}"`,
+        `"${(r.role || '').replace(/"/g, '""')}"`,
+        r.part1.c1,
+        r.part1.c2,
+        r.part1.c3,
+        r.part1.c4,
+        r.part1.c5,
+        r.part1.c6,
+        r.part2.e1,
+        r.part2.e2,
+        r.part2.e3,
+        r.part2.e4,
+        r.part2.e5,
+        `"${(r.comment || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`
+      ]);
+
+      // BOM UTF-8 para tildes y eñes en Excel
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `Informe_Satisfaccion_Liderazgo_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('Informe CSV descargado correctamente.', 'success');
+    }
+
+    // Utilidad para sanitizar texto HTML
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Notificación Toast
+    let toastTimeout = null;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const msg = document.getElementById('toast-message');
+
+      icon.innerHTML = type === 'success'
+        ? '<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+        : '<svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+
+      msg.textContent = message;
+      toast.classList.remove('hidden');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
